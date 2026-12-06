@@ -24,10 +24,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Circle, Rectangle
+from matplotlib.offsetbox import OffsetImage, AnnotationBbox
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from paper_style import C, style, panel, apply_rc, figsize, DOUBLE_MM  # noqa: E402
+
+ASSET = HERE / "assets" / "mouse_nih_bioart_279.png"   # NIH BioArt, public domain; see assets/LICENSE.md
 
 # (label, waiting time printed under the arrow that LEAVES this box)
 STEPS = [("Surgery\nAAV-CaMKII-BiPOLES 150 nl\n+ fibre + head plate", "≥ 5 d\nrecovery"),
@@ -83,46 +86,57 @@ def targeting(ax):
 
 
 
+def mouse_grey():
+    """The NIH BioArt mouse, greyscaled so it adds no colour that carries meaning."""
+    import numpy as np
+    from matplotlib.image import imread
+    im = imread(ASSET)                       # RGBA, 0-1, nose at the left edge
+    g = im[..., :3] @ [.299, .587, .114]
+    g = .32 + .68 * g                        # lift it: line art stays line art in print
+    return np.dstack([g, g, g, im[..., 3]])
+
+
+# where the drawing's landmarks sit, as a fraction of its own box (measured, not guessed)
+NOSE_YF, SKULL_YF, SNOUT_BOT_YF = .238, .111, .360
+
+
 def rig(ax):
-    ax.set_xlim(0, 10); ax.set_ylim(0, 8.2); ax.axis("off")
+    ax.set_xlim(0, 10); ax.set_ylim(0, 7.4); ax.axis("off")
     ax.set_aspect("equal")
-    ax.add_patch(FancyBboxPatch((.4, .5), 9.2, 7.0, boxstyle="round,pad=0,rounding_size=.25",
+    ax.add_patch(FancyBboxPatch((.3, .4), 9.4, 6.4, boxstyle="round,pad=0,rounding_size=.25",
                                 linewidth=.8, edgecolor=C["ink"], facecolor="none", ls="--"))
-    ax.text(5, 7.85, "light- and sound-proof box", ha="center", fontsize=5.2)
+    ax.text(5, 7.05, "light- and sound-proof box", ha="center", fontsize=5.2)
 
-    # mouse: head (circle) + snout (triangle pointing left), head plate as a bar ON TOP
-    hx, hy, hr = 5.6, 4.3, 1.3
-    ax.add_patch(Circle((hx, hy), hr, facecolor="#F2F2F2", edgecolor=C["ink"], lw=.8))
-    ax.add_patch(plt.Polygon([[hx - hr + .1, hy + .62], [hx - hr + .1, hy - .62],
-                              [hx - hr - 1.5, hy]], closed=True,
-                             facecolor="#F2F2F2", edgecolor=C["ink"], lw=.8))
-    ax.add_patch(FancyBboxPatch((hx - .95, hy + hr - .06), 1.9, .34,
-                                boxstyle="round,pad=0,rounding_size=.1",
-                                linewidth=.8, edgecolor=C["ink"], facecolor="#CFCFCF"))
-    ax.annotate("head plate", (hx + .95, hy + hr + .11), (hx + 2.2, hy + 1.95), fontsize=5.0,
-                arrowprops=dict(arrowstyle="-", lw=.6, color=C["ink"]), ha="left", va="center")
+    img = mouse_grey()
+    W, H = 4.70, 4.70 * img.shape[0] / img.shape[1]
+    X0, Y1 = 4.15, 5.14                      # left edge (= nose) and top of the drawing
+    ax.imshow(img, extent=[X0, X0 + W, Y1 - H, Y1], zorder=2, interpolation="bilinear")
+    nose_y = Y1 - NOSE_YF * H
+    skull_y = Y1 - SKULL_YF * H
 
-    # patch cord out of the implant, up and to the right
-    ax.plot([hx + .2, hx + 2.3], [hy + hr + .25, hy + 2.7], color=C["ink"], lw=1.5,
-            solid_capstyle="round")
-    ax.text(hx + 2.45, hy + 2.75, "patch cord\n625 + 455 nm", fontsize=5.0, va="center", ha="left")
+    # head plate on the skull, just in front of the ear, and the patch cord leaving it
+    ax.add_patch(FancyBboxPatch((X0 + .40, skull_y - .02), .52, .22,
+                                boxstyle="round,pad=0,rounding_size=.07",
+                                linewidth=.8, edgecolor=C["ink"], facecolor="#C9C9C9", zorder=3))
+    ax.plot([X0 + .70, X0 + 1.95], [skull_y + .20, 6.30], color=C["ink"], lw=1.5,
+            solid_capstyle="round", zorder=3)
+    ax.text(X0 + 2.10, 6.35, "patch cord\n625 + 455 nm", fontsize=5.0, va="center", ha="left")
+    ax.annotate("head plate", (X0 + .42, skull_y + .09), (X0 - .55, 5.95), fontsize=5.0,
+                arrowprops=dict(arrowstyle="-", lw=.6, color=C["ink"]), ha="center", va="center")
 
-    # two odour ports, one each side of the snout
-    nose = hx - hr - 1.5
-    for dy in (.62, -.62):
-        ax.annotate("", (nose - .18, hy + dy * .55), (nose - 1.55, hy + dy * 1.75),
-                    arrowprops=dict(arrowstyle="-|>", mutation_scale=6, lw=.8, color=C["ink"]))
-    ax.text(nose - 1.45, hy + 2.15, "odour ports\n(left / right)", fontsize=5.0,
-            ha="center", va="center")
+    # two odour ports, delivering to the nose
+    for dy in (.26, -.16):
+        ax.annotate("", (X0 - .13, nose_y + dy * .5), (X0 - 1.80, nose_y + dy * 1.6),
+                    arrowprops=dict(arrowstyle="-|>", mutation_scale=7, lw=.9, color=C["ink"]))
+    ax.text(1.45, 5.30, "odour ports\n(left / right)", fontsize=5.0, ha="center", va="center")
 
-    # thermal camera below the nose, looking up at the nostrils
-    ax.add_patch(FancyBboxPatch((nose - 1.25, 1.15), 2.6, .8,
-                                boxstyle="round,pad=0,rounding_size=.12",
-                                linewidth=.8, edgecolor=C["ink"], facecolor="#DCE3EE"))
-    ax.text(nose + .05, 1.55, "thermal camera", ha="center", va="center", fontsize=5.0)
-    ax.annotate("", (nose + .15, hy - .45), (nose + .05, 2.05),
-                arrowprops=dict(arrowstyle="-|>", mutation_scale=6, lw=.8, color=C["ink"]))
-    ax.text(nose + .45, 2.85, "60 fps,\nnostrils in frame", fontsize=5.0, ha="left", va="center")
+    # thermal camera below the snout, nostrils in frame
+    ax.add_patch(FancyBboxPatch((3.05, 1.05), 2.10, .78, boxstyle="round,pad=0,rounding_size=.12",
+                                linewidth=.8, edgecolor=C["ink"], facecolor="#DCE3EE", zorder=3))
+    ax.text(4.10, 1.44, "thermal camera", ha="center", va="center", fontsize=5.0, zorder=4)
+    ax.annotate("", (X0 + .06, Y1 - SNOUT_BOT_YF * H - .04), (4.10, 1.92),
+                arrowprops=dict(arrowstyle="-|>", mutation_scale=7, lw=.9, color=C["ink"]))
+    ax.text(4.75, 2.65, "60 fps,\nnostrils in frame", fontsize=5.0, ha="left", va="center")
 
 
 def histology(ax):
