@@ -1,0 +1,3 @@
+[submodule "external/Sniff"]
+	path = external/Sniff
+	url = https://github.com/KacperKon/Sniff.git
