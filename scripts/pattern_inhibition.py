@@ -24,9 +24,13 @@ and the no-light (0 Hz) trials of the same session are the control for the windo
 
 Nothing here is baseline-subtracted twice: intervals come from raw onset frames.
 """
+import re
 import sys
 from pathlib import Path
 import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sniff"))
 import sniff_tools as st  # noqa: E402
@@ -79,15 +83,20 @@ def paired_perm(d):
 
 NAMES = ["median III (s)", "CV of III", "burst fraction", "bursts/s"]
 
+EXC, INH, CTRL = "#0072B2", "#E69F00", "#999999"   # blue excitation / orange inhibition / grey
+plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.right": False,
+                     "svg.fonttype": "none", "figure.dpi": 300})
+
 OUT.mkdir(parents=True, exist_ok=True)
 rows = []
+diffs = {}        # (label, mouse, group) -> per-trial difference array
 for label, sess in SESSIONS.items():
     sniffs = st.import_sniff_mat_select([str(DATA / s) for s in sess])
     ons, *_ = st.bin_sniff(sniffs, NFRAMES, BSLN_START, LIGHT_ON, list(LIGHT_WIN), 0.5,
                            classic_tracker=False)
     print(f"\n=== {label} ===")
     for m, d in enumerate(sniffs):
-        mouse = str(d["unique_id"])[:12]
+        mouse = re.search(r"KK\d+", str(d["unique_id"])).group(0)
         f = np.atleast_1d(d["trial_led_freq"]).astype(float)
         idx = np.atleast_1d(d["trial_idx"]).astype(int) - 1
         for group, keep in (("light ON", f > 0), ("0 Hz control", f == 0)):
@@ -104,6 +113,7 @@ for label, sess in SESSIONS.items():
                 print(f"      {nm:16s} baseline {base:7.3f}  ->  change {obs:+7.3f}  p={p:.4f}"
                       + ("  *" if p < 0.05 else ""))
                 rows.append([label, mouse, group, nm, base, obs, p, tr.size])
+            diffs[(label, mouse, group)] = diff
 
 import csv
 with (OUT / "pattern.csv").open("w", newline="") as fh:
@@ -112,3 +122,49 @@ with (OUT / "pattern.csv").open("w", newline="") as fh:
                 "p_paired_perm", "n_trials"])
     w.writerows([r[:4] + [round(float(x), 4) if isinstance(x, float) else x for x in r[4:]] for r in rows])
 print(f"\nwrote {OUT / 'pattern.csv'}")
+
+
+# ---------------------------------------------------------------- Figure 7
+MICE = sorted({m for (_, m, _) in diffs})
+BARS = [("inhibition 4-10 Hz", "light ON", INH, "inh\n4-10"),
+        ("inhibition 4-10 Hz", "0 Hz control", CTRL, "0 Hz"),
+        ("inhibition 0.25-2 Hz", "light ON", INH, "inh\n0.25-2"),
+        ("inhibition 0.25-2 Hz", "0 Hz control", CTRL, "0 Hz"),
+        ("stimulation (control)", "light ON", EXC, "stim\n+ctrl"),
+        ("stimulation (control)", "0 Hz control", CTRL, "0 Hz")]
+UNITS = ["$\\Delta$ median III (s)", "$\\Delta$ CV of III",
+         "$\\Delta$ burst fraction", "$\\Delta$ bursts/s"]
+
+fig, axes = plt.subplots(len(MICE), 4, figsize=(7.0, 1.9 * len(MICE)), squeeze=False)
+for r, mouse in enumerate(MICE):
+    for c, nm in enumerate(NAMES):
+        ax = axes[r][c]
+        for x, (label, group, col, tick) in enumerate(BARS):
+            d = diffs.get((label, mouse, group))
+            if d is None:
+                continue
+            d = d[:, c]
+            d = d[~np.isnan(d)]
+            if d.size == 0:
+                continue
+            obs, pv = paired_perm(d)
+            ax.bar(x, obs, .74, color=col, alpha=.9 if group == "light ON" else .40,
+                   edgecolor="black", lw=.4, hatch="" if group == "light ON" else "///", zorder=1)
+            ax.plot(np.full(d.size, x) + RNG.uniform(-.18, .18, d.size), d, "o",
+                    ms=1.5, color="black", alpha=.30, mec="none", zorder=2)
+            if group == "light ON" and pv < 0.05:
+                ax.text(x, ax.get_ylim()[1], "*", ha="center", va="top", fontsize=9)
+        ax.axhline(0, color="black", lw=.6, zorder=0)
+        ax.set_xticks(range(len(BARS)))
+        ax.set_xticklabels([b[3] for b in BARS], fontsize=5)
+        ax.set_ylabel(UNITS[c], fontsize=6.5)
+        if r == 0:
+            ax.set_title(nm, fontsize=7.5)
+fig.tight_layout()
+fig.subplots_adjust(left=.13)
+for r, mouse in enumerate(MICE):          # row label outside the y-axis labels
+    bb = axes[r][0].get_position()
+    fig.text(.022, bb.y0 + bb.height / 2, f"mouse {r + 1} ({mouse})", rotation=90,
+             va="center", ha="center", fontsize=8, weight="bold")
+fig.savefig(OUT / "fig7_pattern.png"); fig.savefig(OUT / "fig7_pattern.svg")
+print("wrote", OUT / "fig7_pattern.png")
