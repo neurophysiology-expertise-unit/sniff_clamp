@@ -10,9 +10,12 @@ Figures (see neubrain/projects/sniff-clamp/spine.md):
   Fig 5  stimulation with a familiar odorant present
   Fig 6  entrainment check: inhalation phase relative to the light pulse
 
-House style: one colour = one meaning. Red = excitation and blue = inhibition are kept because
-they ARE the wavelengths (625 / 455 nm), but every condition also differs by marker or line style,
-so the figure survives greyscale and colour-blind readers. Mice are never pooled (n = 2).
+House style: one colour = one meaning. BLUE = excitation and ORANGE = inhibition, the historical
+optogenetic convention (blue ChR2, orange/yellow halorhodopsin) that Cagatay asked for on 2026-12-06.
+NOTE this is deliberately NOT the wavelength: with BiPOLES the colours are swapped, 625 nm red excites
+and 455 nm blue inhibits. Every legend must therefore name the wavelength next to the colour, or a
+reader will assume blue means 455 nm. Every condition also differs by marker or line style, so the
+figure survives greyscale and colour-blind readers. Mice are never pooled (n = 2).
 """
 import sys
 from pathlib import Path
@@ -29,7 +32,7 @@ DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/dat
 OUT = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/figures")
 NFRAMES, SR, EST_LAT, SIGMA = 722, 60, 0.2, 0.25
 BSLN_START, LIGHT_ON, WIN = 1, 4 + EST_LAT, (4.2, 8.2)
-EXC, INH, CTRL = "#D55E00", "#0072B2", "#999999"      # Okabe-Ito vermillion / blue / grey
+EXC, INH, CTRL = "#0072B2", "#E69F00", "#999999"      # Okabe-Ito blue / orange / grey
 plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.right": False,
                      "svg.fonttype": "none", "figure.dpi": 300})
 
