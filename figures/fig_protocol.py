@@ -7,7 +7,11 @@ Panels
   a  the procedure as a flowchart, with the waiting times that set the schedule
   b  targeting: one AAV-CaMKII-BiPOLES injection and one fibre, unilateral preBotC
   c  the head-fixed rig: thermal camera under the nostrils, two odour ports, patch cord
-  d  reserved for the histology photograph (expression + fibre tract) -- not drawn here
+  d  one frame of the thermal video, nostril region boxed
+
+The histology panel was dropped on 2026-12-06 (Cagatay): no KK045/KK046 section exists on
+any mounted share, and the one block that does have BiPOLES scans is a different line. Its
+slot now holds a real thermal frame, which shows what the measurement actually sees.
 
 SCOPE, confirmed by Cagatay 2026-12-06: behaviour only. The sniff-clamp sessions carry
 no Neuropixels data (probe / region / sorting_algorithm are empty in all 12 sessions and
@@ -31,32 +35,34 @@ sys.path.insert(0, str(HERE))
 from paper_style import C, style, panel, apply_rc, figsize, DOUBLE_MM  # noqa: E402
 
 ASSET = HERE / "assets" / "mouse_nih_bioart_279.png"   # NIH BioArt, public domain; see assets/LICENSE.md
+FRAME = HERE / "assets" / "flir_KK046_230309_snout.png"  # one raw FLIR frame, KK046 230309, trial 072649
 
 # (label, waiting time printed under the arrow that LEAVES this box)
-STEPS = [("Surgery\nAAV-CaMKII-BiPOLES 150 nl\n+ fibre + head plate", "≥ 5 d\nrecovery"),
-         ("Handling and\nhead-restraint habituation", "3–4 d"),
-         ("Odour familiarization\n4–6 odorants, 10 trials each", "4 d"),
-         ("Light sessions\nexcitation / inhibition / + odour", "2–3 weeks\nafter surgery"),
-         ("Perfusion and histology\nexpression + fibre tract", None)]
+STEPS = [("Surgery\nAAV-CaMKII-BiPOLES\n150 nl + fibre\n+ head plate", "≥ 5 d recovery"),
+         ("Handling and\nhead-restraint\nhabituation", "3–4 d"),
+         ("Odour\nfamiliarization\n4–6 odorants,\n10 trials each", "4 d"),
+         ("Light sessions\nexcitation,\ninhibition,\n+ odour", "2–3 weeks\nafter surgery"),
+         ("Perfusion and\nhistology\nexpression\n+ fibre tract", None)]
 
 
 def flow(ax):
-    ax.set_xlim(0, 1); ax.set_ylim(-.05, 1.04); ax.axis("off")
+    """Landscape: the five stages left to right, waiting times over the arrows."""
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
     n = len(STEPS)
-    h, gap = .145, .068
-    top = .97
+    w, gap = .168, .028
+    x0 = (1 - (n * w + (n - 1) * gap)) / 2
     for i, (txt, wait) in enumerate(STEPS):
-        y = top - i * (h + gap) - h
+        x = x0 + i * (w + gap)
         fc = {0: "#DCE3EE", 3: "#DCE3EE"}.get(i, "#F2F2F2")
-        ax.add_patch(FancyBboxPatch((.02, y), .68, h, boxstyle="round,pad=0.006,rounding_size=.02",
+        ax.add_patch(FancyBboxPatch((x, .06), w, .62, boxstyle="round,pad=0.006,rounding_size=.03",
                                     linewidth=.8, edgecolor=C["ink"], facecolor=fc))
-        ax.text(.36, y + h / 2, txt, ha="center", va="center", fontsize=5.6, color=C["ink"])
+        ax.text(x + w / 2, .37, txt, ha="center", va="center", fontsize=5.0, color=C["ink"])
         if wait:
-            ax.add_patch(FancyArrowPatch((.36, y - .004), (.36, y - gap + .004),
+            ax.add_patch(FancyArrowPatch((x + w + .004, .37), (x + w + gap - .004, .37),
                                          arrowstyle="-|>", mutation_scale=7,
                                          linewidth=.8, color=C["ink"]))
-            ax.text(.74, y - gap / 2, wait, ha="left", va="center", fontsize=5.0,
-                    color=C["ink"], style="italic")
+            ax.text(x + w + gap / 2, .82, wait, ha="center", va="center",
+                    fontsize=4.8, color=C["ink"], style="italic", linespacing=1.1)
 
 
 def targeting(ax):
@@ -70,7 +76,7 @@ def targeting(ax):
         ax.add_patch(Circle((side * 1.25, -4.175), .42, facecolor="#DCE3EE",
                             edgecolor=C["ink"], lw=.7))
 
-    ax.text(-1.25, -4.85, "preBötC", ha="center", va="top", fontsize=5.0, alpha=.6)
+    ax.text(-1.25, -3.62, "preBötC", ha="center", va="bottom", fontsize=5.0, alpha=.6)
     # the fibre, unilateral, 0.175 mm above the injection
     ax.add_patch(Rectangle((1.25 - .10, -4.00), .20, 4.10, facecolor="#CFCFCF",
                            edgecolor=C["ink"], lw=.6))
@@ -139,16 +145,21 @@ def rig(ax):
     ax.text(4.75, 2.65, "60 fps,\nnostrils in frame", fontsize=5.0, ha="left", va="center")
 
 
-def histology(ax):
+def thermal(ax):
+    """One frame of the 60 fps thermal video, as the camera in panel c sees it."""
+    from matplotlib.image import imread
+    im = imread(FRAME)
+    ax.imshow(im, cmap="gray", vmin=0, vmax=1, interpolation="bilinear")
     ax.set_xticks([]); ax.set_yticks([])
     for sp in ax.spines.values():
-        sp.set_visible(True); sp.set_linestyle("--"); sp.set_linewidth(.8)
-        sp.set_color(C["ink"])
-    ax.text(.5, .56, "histology photograph", ha="center", va="center",
-            fontsize=6.4, transform=ax.transAxes)
-    ax.text(.5, .40, "coronal section: BiPOLES expression and the fibre tract,\n"
-                     "preBötC outlined, 500 µm scale bar\n(to be supplied)",
-            ha="center", va="center", fontsize=5.2, transform=ax.transAxes, color="#666666")
+        sp.set_linewidth(.8); sp.set_color(C["ink"])
+    ax.add_patch(Rectangle((78, 34), 46, 38, linewidth=.8, edgecolor=C["ink"],
+                           facecolor="none", ls="--"))
+    from matplotlib.patheffects import withStroke
+    halo = [withStroke(linewidth=1.4, foreground="#000000")]
+    ax.annotate("nostrils", (124, 44), (150, 18), fontsize=5.0, color="#FFFFFF",
+                arrowprops=dict(arrowstyle="-", lw=.6, color="#FFFFFF"), va="center",
+                path_effects=halo)
 
 
 def main():
@@ -158,15 +169,17 @@ def main():
     out = Path(ap.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
     apply_rc(plt)
-    fig, axes = plt.subplots(2, 2, figsize=figsize(DOUBLE_MM, 128),
-                             gridspec_kw={"width_ratios": [1.2, 1.0]})
-    flow(axes[0][0]);      panel(axes[0][0], "a", "Procedure")
-    targeting(axes[0][1]); panel(axes[0][1], "b", "Targeting")
-    rig(axes[1][0]);       panel(axes[1][0], "c", "Head-fixed rig")
-    histology(axes[1][1]); panel(axes[1][1], "d", "Expression")
-    fig.tight_layout(w_pad=1.6, h_pad=2.2)
+    fig = plt.figure(figsize=figsize(DOUBLE_MM, 112))
+    gs = fig.add_gridspec(2, 3, height_ratios=[.58, 1.0], width_ratios=[.85, 1.25, 1.0],
+                          hspace=.10, wspace=.22)
+    ax_a = fig.add_subplot(gs[0, :]); flow(ax_a);      panel(ax_a, "a", "Procedure")
+    ax_b = fig.add_subplot(gs[1, 0]); targeting(ax_b); panel(ax_b, "b", "Targeting")
+    ax_c = fig.add_subplot(gs[1, 1]); rig(ax_c);       panel(ax_c, "c", "Head-fixed rig")
+    ax_d = fig.add_subplot(gs[1, 2]); thermal(ax_d);   panel(ax_d, "d", "Thermal frame")
+    for ax in (ax_b, ax_c, ax_d):
+        ax.set_anchor("N")          # equal aspect shrinks the box; keep the tops in line
     for ext in ("pdf", "svg", "png"):
-        fig.savefig(out / f"Figure_1.{ext}", dpi=600)
+        fig.savefig(out / f"Figure_1.{ext}", dpi=600, bbox_inches="tight")
     print(f"wrote {out}/Figure_1.(pdf|svg|png)")
 
 
