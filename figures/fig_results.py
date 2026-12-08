@@ -174,7 +174,7 @@ def phase_panel(ax, stats):
         stats.append(["e entrainment 4 Hz", f"mouse{m + 1}", round(float(r), 3), int(ph.size)])
     ax.axhline(1 / nb, color=C["ink"], ls=":", lw=.7)
     ax.set_xlabel("phase in the 4 Hz light cycle")
-    ax.set_ylabel("fraction of inhalations")
+    ax.set_ylabel("fraction")
     ax.set_ylim(0, .26)
     style(ax)
 
@@ -206,8 +206,39 @@ def burst_panel(ax, stats):
     ax.set_xticklabels([g[1] for g in groups])
     ax.set_ylabel("$\\Delta$ burst fraction")
     ax.set_ylim(-.22, .52)
-    ax.text(.02, .97, "light: mouse 1, dark: mouse 2", transform=ax.transAxes,
-            fontsize=5.4, va="top", color=C["ink"])
+    ax.text(.02, .97, "light: mouse 1\ndark: mouse 2", transform=ax.transAxes,
+            fontsize=5.0, va="top", color=C["ink"], linespacing=1.2)
+    style(ax)
+
+
+def first_last_panel(ax, stats):
+    """First three versus last three presentations of each frequency, same session.
+
+    The no-light trials are interleaved with the rest, so they carry whatever drifts
+    over a session; the stimulated frequencies are read against them.
+    """
+    sniffs, ons, _ = load("stim")
+    for m, d in enumerate(sniffs):
+        for f in (0.0, 4.0, 6.0, 8.0, 10.0):
+            tr = np.sort(trials_of(d, freq=f, zero=(f == 0)))
+            if tr.size < 6:
+                continue
+            r = rate(ons, tr, m)                      # presentation order
+            early, late = r[:3].mean(), r[-3:].mean()
+            col = C["ctrl"] if f == 0 else C["exc"]
+            ax.plot([0, 1], [early, late], color=col, lw=.8, zorder=2 if f else 3,
+                    marker=MARKER[f"mouse{m + 1}"], ms=2.4, mfc=col, mec=col)
+            stats.append([f"g first-last {f:g} Hz", f"mouse{m + 1}",
+                          round(float(early), 3), round(float(late), 3)])
+    ax.set_xlim(-.28, 1.28)
+    ax.set_xticks([0, 1]); ax.set_xticklabels(["first 3", "last 3"])
+    ax.set_ylabel("inhalations/s")
+    ax.text(.02, .98, "4-10 Hz", transform=ax.transAxes, fontsize=5.4, va="top",
+            color=C["exc"])
+    ax.text(.02, .86, "0 Hz control", transform=ax.transAxes, fontsize=5.4, va="top",
+            color="#8A8A8A")
+    ax.text(.02, .76, "circle: mouse 1\nsquare: mouse 2", transform=ax.transAxes,
+            fontsize=5.0, va="top", color=C["ink"], linespacing=1.2)
     style(ax)
 
 
@@ -220,17 +251,27 @@ def main():
     apply_rc(plt)
     stats = []
 
-    fig, axes = plt.subplots(2, 3, figsize=figsize(DOUBLE_MM, 95))
-    example_panel(axes[0][0], "stim", C["exc"], "a excitation", stats)
-    panel(axes[0][0], "a", "Excitation drives breathing (625 nm)")
-    example_panel(axes[0][1], "inh_slow", C["inh"], "b inhibition", stats)
-    panel(axes[0][1], "b", "Inhibition regularizes it (455 nm)")
-    example_panel(axes[0][2], "stim_odor", C["exc"], "c excitation + odour", stats)
-    panel(axes[0][2], "c", "Excitation works with an odour")
-    freq_panel(axes[1][0], stats); panel(axes[1][0], "d", "Rate saturates near 6/s")
-    phase_panel(axes[1][1], stats); panel(axes[1][1], "e", "Pulses do not entrain breaths")
-    burst_panel(axes[1][2], stats); panel(axes[1][2], "f", "Bursts fall in 1 of 2 mice")
-    fig.tight_layout(h_pad=1.8, w_pad=1.6)
+    # Two rows with different panel counts need SUBFIGURES, not one gridspec: with the
+    # rows spanning different column slices, constrained layout collapses the axes to
+    # zero and silently gives up, which is what put the labels on top of each other.
+    fig = plt.figure(figsize=figsize(DOUBLE_MM, 118), layout="constrained")
+    top, bot = fig.subfigures(2, 1, height_ratios=[1.0, 1.08])
+    ax = top.subplots(1, 3)
+    example_panel(ax[0], "stim", C["exc"], "a excitation", stats)
+    panel(ax[0], "a", "Excitation drives\nbreathing")
+    example_panel(ax[1], "inh_slow", C["inh"], "b inhibition", stats)
+    panel(ax[1], "b", "Inhibition\nregularizes it")
+    example_panel(ax[2], "stim_odor", C["exc"], "c excitation + odour", stats)
+    panel(ax[2], "c", "Excitation with\nan odour")
+    bx = bot.subplots(1, 4)
+    freq_panel(bx[0], stats);       panel(bx[0], "d", "Rate saturates\nnear 6/s")
+    phase_panel(bx[1], stats);      panel(bx[1], "e", "Pulses do not\nentrain breaths")
+    burst_panel(bx[2], stats);      panel(bx[2], "f", "Bursts fall where\nbursts occur")
+    first_last_panel(bx[3], stats); panel(bx[3], "g", "The drive does\nnot habituate")
+
+    # sniff_tools' plotting helpers call plt.tight_layout(), which replaces the layout
+    # engine of whatever figure is current -- ours. Re-assert it after the panels exist.
+    fig.set_layout_engine("constrained")
 
     for ext in ("pdf", "svg", "png"):
         fig.savefig(out / f"Figure_2.{ext}", dpi=600)

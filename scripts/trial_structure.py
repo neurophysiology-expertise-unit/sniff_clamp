@@ -159,49 +159,62 @@ for label, sess in SESSIONS.items():
 
 print()
 print("=" * 78)
-print("3. DOES THE STIMULATION RESPONSE HABITUATE?")
-print("   evoked = light window - that trial's own baseline, against the order in which")
-print("   trials of the SAME frequency were presented (frequency is interleaved)")
+print("3. HABITUATION, aon_pir CONVENTION")
+print("   first 3 versus last 3 presentations OF THE SAME LED FREQUENCY (>= 6 needed),")
+print("   ordered by trial_idx within the session; ndi = (early - late)/(early + late),")
+print("   bounded [-1, 1], POSITIVE = a decrease with repetition = habituation.")
+print("   ndi is applied only to the absolute rates, which are non-negative; for the")
+print("   evoked difference, which crosses zero, the raw early - late is given instead.")
+print("   The 0 Hz trials are interleaved with the rest, so their row is the drift control:")
+print("   anything that moves them moves the stimulated trials too.")
 print("=" * 78)
+from scipy.stats import kendalltau, wilcoxon  # noqa: E402
+
+NMIN, NEDGE = 6, 3
+
+
+def ndi(early, late):
+    """aon_pir's bounded index; positive = the measure fell with repetition."""
+    s = early + late
+    return np.nan if s == 0 else (early - late) / s
+
+
 for label in ("stimulation 4-10 Hz", "stimulation + odour"):
     print(f"\n--- {label}")
+    print(f"  {'mouse':6s} {'freq':>6s} {'n':>3s} | {'rate under light':>26s} | "
+          f"{'pre-light baseline':>26s} | {'evoked':>14s}")
     for mouse, (order, freq, bas, lit) in sorted(load(SESSIONS[label]).items()):
-        ev = lit[:, 0] - bas[:, 0]
-        rank = np.full(order.size, np.nan)
+        keep_ndi = []
         for f in np.unique(freq):
             k = np.flatnonzero(freq == f)
-            rank[k[np.argsort(order[k])]] = np.arange(k.size)      # 0 = first time at this freq
-        for f in np.unique(freq):
-            k = freq == f
-            if k.sum() < 5:
+            if k.size < NMIN:
                 continue
-            r, p, n = perm_corr(rank[k], ev[k])
-            first, last = ev[k & (rank <= 1)], ev[k & (rank >= rank[k].max() - 1)]
-            print(f"  {mouse} {f:5.2f} Hz n={k.sum():2d}  evoked {np.nanmean(ev[k]):+5.2f} inh/s"
-                  f"   first two {np.nanmean(first):+5.2f}  last two {np.nanmean(last):+5.2f}"
-                  f"   r(order)={r:+.2f} p={p:.3f}" + ("  *" if p < .05 else ""))
-            rows.append(["habituation " + label, mouse, f"{f:g} Hz", "evoked rate (inh/s)",
-                         round(float(r), 4), round(float(p), 4), int(n)])
-        # The baseline falls across a session (section 2) and the driven rate saturates,
-        # so a DIFFERENCE measure grows with time even if nothing about the response changes.
-        # The absolute rate reached under the light is the measure that cannot do that.
-        for f in np.unique(freq):
-            k = (freq == f) & (freq > 0)
-            if k.sum() < 5:
-                continue
-            ra, pa, _ = perm_corr(rank[k], lit[k, 0])
-            rb, pb, _ = perm_corr(rank[k], bas[k, 0])
-            print(f"      {f:5.2f} Hz  absolute rate under light {np.nanmean(lit[k, 0]):5.2f} "
-                  f"r(order)={ra:+.2f} p={pa:.3f}   its baseline r(order)={rb:+.2f} p={pb:.3f}")
-            rows.append(["habituation-absolute " + label, mouse, f"{f:g} Hz",
-                         "rate under light (inh/s)", round(float(ra), 4), round(float(pa), 4),
-                         int(k.sum())])
-        # pooled across frequencies, order within frequency
-        r, p, n = perm_corr(rank, ev)
-        print(f"  {mouse} pooled across frequencies   r(order within freq)={r:+.2f} p={p:.3f}"
-              + ("  *" if p < .05 else ""))
-        rows.append(["habituation " + label, mouse, "pooled", "evoked rate (inh/s)",
-                     round(float(r), 4), round(float(p), 4), int(n)])
+            k = k[np.argsort(order[k])]                 # presentation order of this frequency
+            out = []
+            for v, use_ndi in ((lit[:, 0], True), (bas[:, 0], True),
+                               (lit[:, 0] - bas[:, 0], False)):
+                early, late = np.nanmean(v[k[:NEDGE]]), np.nanmean(v[k[-NEDGE:]])
+                tau, pt = kendalltau(np.arange(k.size), v[k])
+                if use_ndi:
+                    out.append(f"{early:4.2f}/{late:4.2f} ndi{ndi(early, late):+5.2f} "
+                               f"tau{tau:+4.2f}{'*' if pt < .05 else ' '}")
+                else:
+                    out.append(f"{early - late:+5.2f} tau{tau:+4.2f}{'*' if pt < .05 else ' '}")
+            if f > 0:
+                keep_ndi.append(ndi(np.nanmean(lit[k[:NEDGE], 0]), np.nanmean(lit[k[-NEDGE:], 0])))
+            tag = f"{f:g} Hz" + (" (control)" if f == 0 else "")
+            print(f"  {mouse:6s} {tag:>6s} {k.size:3d} | {out[0]:>26s} | {out[1]:>26s} | {out[2]:>14s}")
+            rows.append(["habituation " + label, mouse, tag, "rate under light ndi",
+                         round(float(ndi(np.nanmean(lit[k[:NEDGE], 0]),
+                                         np.nanmean(lit[k[-NEDGE:], 0]))), 4), "", int(k.size)])
+        if len(keep_ndi) >= 4:
+            st_, pw = wilcoxon(keep_ndi)
+            print(f"  {mouse}: ndi of the driven rate across the {len(keep_ndi)} stimulated "
+                  f"frequencies, signed-rank against zero: p = {pw:.3f} "
+                  f"(median {np.median(keep_ndi):+.3f}) -- n is frequencies, not animals")
+            rows.append(["habituation " + label, mouse, "across frequencies",
+                         "rate under light ndi", round(float(np.median(keep_ndi)), 4),
+                         round(float(pw), 4), len(keep_ndi)])
 
 import csv
 OUT.mkdir(parents=True, exist_ok=True)
