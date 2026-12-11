@@ -12,7 +12,7 @@ breathing rate in the light window is closest to the median of that condition.
 pick_examples() is the only selection rule in this file, and the legend says so.
 
 House style: figures/paper_style.py (NPG palette, MEANING table, self-test).
-Colours follow the historical optogenetic code - BLUE excitation, ORANGE/RED
+Colors follow the historical optogenetic code - BLUE excitation, ORANGE/RED
 inhibition - which is deliberately NOT the wavelength, because BiPOLES inverts it.
 """
 import argparse
@@ -126,7 +126,7 @@ def example_panel(ax, key, colour, label, stats):
 # --------------------------------------------------------------- panel d
 def freq_panel(ax, stats):
     for key, col, lab in [("stim", C["exc"], "excitation (625 nm)"),
-                          ("stim_odor", C["exc"], "excitation + odour"),
+                          ("stim_odor", C["exc"], "excitation + odor"),
                           ("inh_fast", C["inh"], "inhibition (455 nm)")]:
         sniffs, ons, _ = load(key)
         ls = "--" if key == "stim_odor" else "-"
@@ -142,7 +142,7 @@ def freq_panel(ax, stats):
     ax.text(10, 6.15, "6 inh/s", ha="right", fontsize=6, color=C["ink"])
     from matplotlib.lines import Line2D
     ax.legend(handles=[Line2D([], [], color=C["exc"], ls="-", label="excitation 625 nm"),
-                       Line2D([], [], color=C["exc"], ls="--", label="excitation + odour"),
+                       Line2D([], [], color=C["exc"], ls="--", label="excitation + odor"),
                        Line2D([], [], color=C["inh"], ls="-", label="inhibition 455 nm"),
                        Line2D([], [], color=C["ink"], ls="none", marker="o", mfc="white",
                               ms=3, label="mouse 1"),
@@ -261,8 +261,8 @@ def main():
     panel(ax[0], "a", "Excitation drives\nbreathing")
     example_panel(ax[1], "inh_slow", C["inh"], "b inhibition", stats)
     panel(ax[1], "b", "Inhibition\nregularizes it")
-    example_panel(ax[2], "stim_odor", C["exc"], "c excitation + odour", stats)
-    panel(ax[2], "c", "Excitation with\nan odour")
+    example_panel(ax[2], "stim_odor", C["exc"], "c excitation + odor", stats)
+    panel(ax[2], "c", "Excitation with\nan odor")
     bx = bot.subplots(1, 4)
     freq_panel(bx[0], stats);       panel(bx[0], "d", "Rate saturates\nnear 6/s")
     phase_panel(bx[1], stats);      panel(bx[1], "e", "Pulses do not\nentrain breaths")

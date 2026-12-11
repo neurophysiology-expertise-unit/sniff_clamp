@@ -5,15 +5,15 @@
 
 Panels
   a  the procedure as a flowchart, with the waiting times that set the schedule
-  b  targeting: one AAV-CaMKII-BiPOLES injection and one fibre, unilateral preBotC
-  c  the head-fixed rig: thermal camera under the nostrils, two odour ports, patch cord
+  b  targeting: one AAV-CaMKII-BiPOLES injection and one fiber, unilateral preBotC
+  c  the head-fixed rig: thermal camera under the nostrils, two odor ports, patch cord
   d  one frame of the thermal video, nostril region boxed
 
 The histology panel was dropped on 2026-12-06 (Cagatay): no KK045/KK046 section exists on
 any mounted share, and the one block that does have BiPOLES scans is a different line. Its
 slot now holds a real thermal frame, which shows what the measurement actually sees.
 
-SCOPE, confirmed by Cagatay 2026-12-06: behaviour only. The sniff-clamp sessions carry
+SCOPE, confirmed by Cagatay 2026-12-06: behavior only. The sniff-clamp sessions carry
 no Neuropixels data (probe / region / sorting_algorithm are empty in all 12 sessions and
 no file holds a spike field), so no recording stage appears in this flowchart.
 
@@ -38,11 +38,11 @@ ASSET = HERE / "assets" / "mouse_nih_bioart_279.png"   # NIH BioArt, public doma
 FRAME = HERE / "assets" / "flir_KK046_230309_snout.png"  # one raw FLIR frame, KK046 230309, trial 072649
 
 # (label, waiting time printed under the arrow that LEAVES this box)
-STEPS = [("Surgery\nAAV-CaMKII-BiPOLES\n150 nl + fibre\n+ head plate", "≥ 5 d recovery"),
+STEPS = [("Surgery\nAAV-CaMKII-BiPOLES\n150 nl + fiber\n+ head plate", "≥ 5 d recovery"),
          ("Handling and\nhead-restraint\nhabituation", "3–4 d"),
-         ("Odour\nfamiliarization\n4–6 odorants,\n10 trials each", "4 d"),
-         ("Light sessions\nexcitation,\ninhibition,\n+ odour", "2–3 weeks\nafter surgery"),
-         ("Perfusion and\nhistology\nexpression\n+ fibre tract", None)]
+         ("Odor\nfamiliarization\n4–6 odorants,\n10 trials each", "4 d"),
+         ("Light sessions\nexcitation,\ninhibition,\n+ odor", "2–3 weeks\nafter surgery"),
+         ("Perfusion and\nhistology\nexpression\n+ fiber tract", None)]
 
 
 def flow(ax):
@@ -77,11 +77,11 @@ def targeting(ax):
                             edgecolor=C["ink"], lw=.7))
 
     ax.text(-1.25, -3.62, "preBötC", ha="center", va="bottom", fontsize=5.0, alpha=.6)
-    # the fibre, unilateral, 0.175 mm above the injection
+    # the fiber, unilateral, 0.175 mm above the injection
     ax.add_patch(Rectangle((1.25 - .10, -4.00), .20, 4.10, facecolor="#CFCFCF",
                            edgecolor=C["ink"], lw=.6))
     ax.plot(1.25, -4.175, marker="v", ms=3.6, color=C["exc"])
-    ax.annotate("fibre tip\nDV 4.00", (1.40, -2.4), (2.25, -2.0), fontsize=5.0,
+    ax.annotate("fiber tip\nDV 4.00", (1.40, -2.4), (2.25, -2.0), fontsize=5.0,
                 arrowprops=dict(arrowstyle="-", lw=.6, color=C["ink"]), ha="left", va="center")
     ax.annotate("150 nl\nDV 4.175", (1.68, -4.30), (2.25, -4.9), fontsize=5.0,
                 arrowprops=dict(arrowstyle="-", lw=.6, color=C["ink"]), ha="left", va="center")
@@ -130,11 +130,11 @@ def rig(ax):
     ax.annotate("head plate", (X0 + .42, skull_y + .09), (X0 - .55, 5.95), fontsize=5.0,
                 arrowprops=dict(arrowstyle="-", lw=.6, color=C["ink"]), ha="center", va="center")
 
-    # two odour ports, delivering to the nose
+    # two odor ports, delivering to the nose
     for dy in (.26, -.16):
         ax.annotate("", (X0 - .13, nose_y + dy * .5), (X0 - 1.80, nose_y + dy * 1.6),
                     arrowprops=dict(arrowstyle="-|>", mutation_scale=7, lw=.9, color=C["ink"]))
-    ax.text(1.45, 5.30, "odour ports\n(left / right)", fontsize=5.0, ha="center", va="center")
+    ax.text(1.45, 5.30, "odor ports\n(left / right)", fontsize=5.0, ha="center", va="center")
 
     # thermal camera below the snout, nostrils in frame
     ax.add_patch(FancyBboxPatch((3.05, 1.05), 2.10, .78, boxstyle="round,pad=0,rounding_size=.12",
