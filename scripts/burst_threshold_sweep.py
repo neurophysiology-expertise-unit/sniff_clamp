@@ -17,10 +17,11 @@ instability of the finding. Sweep the one the paper actually quotes.
 import re, sys
 from pathlib import Path
 import numpy as np
-sys.path.insert(0, "/mnt/sysfs01/users/cagatay/code/sniff-clamp/external/Sniff")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sniff"))
 import sniff_tools as st
 
-DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data")
+DATA = Path(os.environ.get("SNIFF_CLAMP_DATA",
+                           "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data"))
 NFRAMES, SR = 722, 60
 LIGHT_WIN, BSLN_WIN = (4.2, 8.2), (0.2, 4.2)
 MIN_BOUT, NPERM = 3, 10000

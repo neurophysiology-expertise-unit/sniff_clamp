@@ -25,6 +25,7 @@ and the no-light (0 Hz) trials of the same session are the control for the windo
 Nothing here is baseline-subtracted twice: intervals come from raw onset frames.
 """
 import re
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -35,8 +36,10 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sniff"))
 import sniff_tools as st  # noqa: E402
 
-DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data")
-OUT = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/pattern")
+DATA = Path(os.environ.get("SNIFF_CLAMP_DATA",
+                           "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data"))
+OUT = Path(os.environ.get("SNIFF_CLAMP_OUT",
+                          "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/pattern"))
 NFRAMES, SR, EST_LAT = 722, 60, 0.2
 BSLN_START, LIGHT_ON = 1, 4 + EST_LAT
 LIGHT_WIN = (4.2, 8.2)          # the 4 s light train

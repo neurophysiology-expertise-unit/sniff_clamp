@@ -17,6 +17,7 @@ and 455 nm blue inhibits. Every legend must therefore name the wavelength next t
 reader will assume blue means 455 nm. Every condition also differs by marker or line style, so the
 figure survives greyscale and colour-blind readers. Mice are never pooled (n = 2).
 """
+import os
 import sys
 from pathlib import Path
 import numpy as np
@@ -28,8 +29,10 @@ from scipy.ndimage import gaussian_filter1d
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sniff"))
 import sniff_tools as st  # noqa: E402
 
-DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data")
-OUT = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/figures")
+DATA = Path(os.environ.get("SNIFF_CLAMP_DATA",
+                           "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data"))
+OUT = Path(os.environ.get("SNIFF_CLAMP_OUT",
+                          "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/figures"))
 NFRAMES, SR, EST_LAT, SIGMA = 722, 60, 0.2, 0.25
 BSLN_START, LIGHT_ON, WIN = 1, 4 + EST_LAT, (4.2, 8.2)
 EXC, INH, CTRL = "#0072B2", "#E69F00", "#999999"      # Okabe-Ito blue / orange / grey

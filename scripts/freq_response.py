@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sn
 import sniff_tools as st  # noqa: E402  v1: the version breath_control.py used for the poster
 
 DATA = Path("/mnt/haeslerlabwip2024/haeslerlabwip2023/postprocessed_data")
-OUT = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/freq_response")
+OUT = Path(os.environ.get("SNIFF_CLAMP_OUT",
+                          "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/freq_response"))
 NFRAMES, SIGMA, BINSIZE, EST_LAT = 722, 0.25, 0.5, 0.2   # breath_control.py
 BSLN_START, ODOR_START, THE_BIN = 1, 4 + EST_LAT, [4.2, 8.2]
 SETS = {  # claim -> sessions (one per mouse)

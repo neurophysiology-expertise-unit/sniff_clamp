@@ -1,0 +1,67 @@
+analysis,mouse,group,measure,statistic,p_perm,n
+matched inhibition 4-10 Hz,KK045,light ON,burst fraction,-0.0218,0.5549,20
+matched inhibition 4-10 Hz,KK045,light ON,bursts/s,0.0125,0.3759,20
+matched inhibition 4-10 Hz,KK045,light ON,CV of III,-0.0124,0.8623,20
+matched inhibition 4-10 Hz,KK045,0 Hz,burst fraction,-0.0434,1.0,5
+matched inhibition 4-10 Hz,KK045,0 Hz,bursts/s,-0.05,1.0,5
+matched inhibition 4-10 Hz,KK045,0 Hz,CV of III,-0.0711,0.6194,5
+matched inhibition 4-10 Hz,KK046,light ON,burst fraction,-0.0203,0.5107,17
+matched inhibition 4-10 Hz,KK046,light ON,bursts/s,-0.0147,1.0,17
+matched inhibition 4-10 Hz,KK046,light ON,CV of III,-0.0841,0.0951,17
+matched inhibition 4-10 Hz,KK046,0 Hz,burst fraction,-0.0385,0.7434,4
+matched inhibition 4-10 Hz,KK046,0 Hz,bursts/s,0.0,1.0,4
+matched inhibition 4-10 Hz,KK046,0 Hz,CV of III,-0.0363,1.0,4
+matched inhibition 0.25-2 Hz,KK045,light ON,burst fraction,-0.0086,0.792,17
+matched inhibition 0.25-2 Hz,KK045,light ON,bursts/s,0.0,1.0,17
+matched inhibition 0.25-2 Hz,KK045,light ON,CV of III,-0.0237,0.6618,17
+matched inhibition 0.25-2 Hz,KK045,0 Hz,burst fraction,0.0207,1.0,8
+matched inhibition 0.25-2 Hz,KK045,0 Hz,bursts/s,0.0,1.0,8
+matched inhibition 0.25-2 Hz,KK045,0 Hz,CV of III,0.0454,0.3961,8
+matched inhibition 0.25-2 Hz,KK046,light ON,burst fraction,-0.0534,0.1904,13
+matched inhibition 0.25-2 Hz,KK046,light ON,bursts/s,-0.0385,0.4909,13
+matched inhibition 0.25-2 Hz,KK046,light ON,CV of III,-0.0827,0.1116,13
+matched inhibition 0.25-2 Hz,KK046,0 Hz,burst fraction,0.1161,0.6219,4
+matched inhibition 0.25-2 Hz,KK046,0 Hz,bursts/s,0.125,1.0,4
+matched inhibition 0.25-2 Hz,KK046,0 Hz,CV of III,0.052,0.7504,4
+first-vs-last inhibition 4-10 Hz,KK045,basal,rate (inh/s),-0.0125,1.0,40
+first-vs-last inhibition 4-10 Hz,KK045,basal,burst fraction,-0.0955,0.0455,40
+first-vs-last inhibition 4-10 Hz,KK046,basal,rate (inh/s),0.5625,0.0345,40
+first-vs-last inhibition 4-10 Hz,KK046,basal,burst fraction,0.0319,0.4955,40
+first-vs-last inhibition 0.25-2 Hz,KK045,basal,rate (inh/s),0.3,0.0455,40
+first-vs-last inhibition 0.25-2 Hz,KK045,basal,burst fraction,-0.0073,0.732,40
+first-vs-last inhibition 0.25-2 Hz,KK046,basal,rate (inh/s),-0.025,0.963,40
+first-vs-last inhibition 0.25-2 Hz,KK046,basal,burst fraction,-0.0293,0.6115,40
+first-vs-last stimulation 4-10 Hz,KK045,basal,rate (inh/s),0.4625,0.001,40
+first-vs-last stimulation 4-10 Hz,KK045,basal,burst fraction,0.0333,0.2165,40
+first-vs-last stimulation 4-10 Hz,KK046,basal,rate (inh/s),0.675,0.0005,40
+first-vs-last stimulation 4-10 Hz,KK046,basal,burst fraction,0.0521,0.14,40
+first-vs-last stimulation + odour,KK045,basal,rate (inh/s),-0.0208,0.933,48
+first-vs-last stimulation + odour,KK045,basal,burst fraction,-0.0183,0.444,48
+first-vs-last stimulation + odour,KK046,basal,rate (inh/s),0.2708,0.255,48
+first-vs-last stimulation + odour,KK046,basal,burst fraction,-0.0258,0.6155,48
+habituation stimulation 4-10 Hz,KK045,0 Hz (control),rate under light ndi,0.1176,,8
+habituation stimulation 4-10 Hz,KK045,4 Hz,rate under light ndi,-0.0886,,8
+habituation stimulation 4-10 Hz,KK045,6 Hz,rate under light ndi,-0.1628,,8
+habituation stimulation 4-10 Hz,KK045,8 Hz,rate under light ndi,-0.0737,,8
+habituation stimulation 4-10 Hz,KK045,10 Hz,rate under light ndi,-0.1172,,8
+habituation stimulation 4-10 Hz,KK045,across frequencies,rate under light ndi,-0.1029,0.125,4
+habituation stimulation 4-10 Hz,KK046,0 Hz (control),rate under light ndi,0.1899,,8
+habituation stimulation 4-10 Hz,KK046,4 Hz,rate under light ndi,-0.0229,,8
+habituation stimulation 4-10 Hz,KK046,6 Hz,rate under light ndi,0.0167,,8
+habituation stimulation 4-10 Hz,KK046,8 Hz,rate under light ndi,-0.0167,,8
+habituation stimulation 4-10 Hz,KK046,10 Hz,rate under light ndi,0.0256,,8
+habituation stimulation 4-10 Hz,KK046,across frequencies,rate under light ndi,0.0,1.0,4
+habituation stimulation + odour,KK045,0 Hz (control),rate under light ndi,0.0476,,8
+habituation stimulation + odour,KK045,2 Hz,rate under light ndi,0.125,,8
+habituation stimulation + odour,KK045,4 Hz,rate under light ndi,-0.0853,,8
+habituation stimulation + odour,KK045,6 Hz,rate under light ndi,-0.1556,,8
+habituation stimulation + odour,KK045,8 Hz,rate under light ndi,-0.1385,,8
+habituation stimulation + odour,KK045,10 Hz,rate under light ndi,-0.1831,,8
+habituation stimulation + odour,KK045,across frequencies,rate under light ndi,-0.1385,0.1875,5
+habituation stimulation + odour,KK046,0 Hz (control),rate under light ndi,0.1522,,8
+habituation stimulation + odour,KK046,2 Hz,rate under light ndi,0.0,,8
+habituation stimulation + odour,KK046,4 Hz,rate under light ndi,0.0732,,8
+habituation stimulation + odour,KK046,6 Hz,rate under light ndi,0.0164,,8
+habituation stimulation + odour,KK046,8 Hz,rate under light ndi,0.042,,8
+habituation stimulation + odour,KK046,10 Hz,rate under light ndi,0.1068,,8
+habituation stimulation + odour,KK046,across frequencies,rate under light ndi,0.042,0.0679,5

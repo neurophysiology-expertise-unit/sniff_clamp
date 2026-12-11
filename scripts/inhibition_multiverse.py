@@ -33,8 +33,10 @@ from scipy.ndimage import gaussian_filter1d
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "external" / "Sniff"))
 import sniff_tools as st  # noqa: E402
 
-DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data")
-OUT = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/inhibition_multiverse")
+DATA = Path(os.environ.get("SNIFF_CLAMP_DATA",
+                           "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data"))
+OUT = Path(os.environ.get("SNIFF_CLAMP_OUT",
+                          "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/inhibition_multiverse"))
 NFRAMES, SR, EST_LAT = 722, 60, 0.2
 BSLN_START, LIGHT_ON = 1, 4 + EST_LAT
 SIGMAS = [0.10, 0.15, 0.25, 0.40, 0.60]            # 0.25 = Kacper's published setting

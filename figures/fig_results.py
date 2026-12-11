@@ -17,6 +17,7 @@ inhibition - which is deliberately NOT the wavelength, because BiPOLES inverts i
 """
 import argparse
 import csv
+import os
 import sys
 from pathlib import Path
 
@@ -31,13 +32,14 @@ sys.path.insert(0, str(HERE.parent / "external" / "Sniff"))
 from paper_style import C, MARKER, style, panel, apply_rc, figsize, DOUBLE_MM  # noqa: E402
 import sniff_tools as st  # noqa: E402
 
-DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data")
+DATA = Path(os.environ.get("SNIFF_CLAMP_DATA",
+                           "/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/data"))
+PATTERN = HERE.parent / "results" / "pattern.csv"
 NFRAMES, SR, EST_LAT, SIGMA = 722, 60, 0.2, 0.25
 BSLN_START, LIGHT_ON = 1, 4 + EST_LAT
 WIN, BSLN_WIN = (4.2, 8.2), (0.2, 4.2)
-BOUT_III, MINRUN, NPERM = 1 / 6, 3, 10000
+BOUT_III, MINRUN = 1 / 6, 3
 NEX = 3                                   # representative trials per condition
-RNG = np.random.default_rng(20261206)
 
 SESS = {"stim":      ["230313_KK045", "230313_KK046"],
         "stim_odor": ["230316_KK045", "230316_KK046"],
@@ -87,13 +89,25 @@ def measures(row, win):
     return [np.median(iii), iii.std(ddof=1) / iii.mean(), short.mean(), nb / (win[1] - win[0])]
 
 
-def paired_perm(d):
-    d = d[~np.isnan(d)]
-    if d.size < 3:
-        return np.nan, np.nan
-    obs = d.mean()
-    null = (RNG.choice([-1.0, 1.0], size=(NPERM, d.size)) * d).mean(axis=1)
-    return obs, (np.abs(null) >= abs(obs)).mean()
+COND = {"inh_fast": "inhibition 4-10 Hz", "inh_slow": "inhibition 0.25-2 Hz",
+        "stim": "stimulation (control)"}
+MOUSE = ["KK045", "KK046"]
+
+
+def reported(key, m, measure="burst fraction"):
+    """Effect and p-value as the paper reports them, read from results/pattern.csv.
+
+    The figure must NOT re-run the permutation test. A second draw of the same
+    test lands a fraction of a percent away (Monte Carlo error over 10,000
+    sign flips), and the paper would then carry two p-values for one result.
+    scripts/pattern_inhibition.py is the analysis of record; this reads it.
+    """
+    with PATTERN.open(newline="") as fh:
+        for r in csv.DictReader(fh):
+            if (r["condition"] == COND[key] and r["mouse"] == MOUSE[m]
+                    and r["group"] == "light ON" and r["measure"] == measure):
+                return float(r["change_vs_own_baseline"]), float(r["p_paired_perm"])
+    raise KeyError(f"{measure} for {key}/{MOUSE[m]} is not in {PATTERN}")
 
 
 # --------------------------------------------------------------- panels a-c
@@ -192,7 +206,11 @@ def bout_panel(ax, stats):
             tr = idx[f > 0]
             diff = np.array([measures(ons[t, :, m], WIN)[2] - measures(ons[t, :, m], BSLN_WIN)[2]
                              for t in tr])
-            obs, pv = paired_perm(diff)
+            obs, pv = reported(key, m)
+            # fails loudly if the plotted data drift away from the reported analysis
+            assert abs(float(np.nanmean(diff)) - obs) < 5e-4, (
+                f"{key} mouse{m + 1}: figure {np.nanmean(diff):.4f} "
+                f"!= reported {obs:.4f} -- rerun scripts/pattern_inhibition.py")
             x = gi + (m - .5) * w
             ax.bar(x, obs, w * .86, color=col, alpha=.95 if m else .55,
                    edgecolor=C["ink"], lw=.5, zorder=1)
