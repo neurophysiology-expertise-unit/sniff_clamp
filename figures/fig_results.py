@@ -35,7 +35,7 @@ DATA = Path("/mnt/haesler_scratch/users/cagatay/external/haesler/sniff-clamp/dat
 NFRAMES, SR, EST_LAT, SIGMA = 722, 60, 0.2, 0.25
 BSLN_START, LIGHT_ON = 1, 4 + EST_LAT
 WIN, BSLN_WIN = (4.2, 8.2), (0.2, 4.2)
-BURST_III, MINRUN, NPERM = 1 / 6, 3, 10000
+BOUT_III, MINRUN, NPERM = 1 / 6, 3, 10000
 NEX = 3                                   # representative trials per condition
 RNG = np.random.default_rng(20261206)
 
@@ -78,7 +78,7 @@ def measures(row, win):
     if fr.size < 3:
         return [np.nan] * 4
     iii = np.diff(fr) / SR
-    short = iii < BURST_III
+    short = iii < BOUT_III
     nb, run = 0, 0
     for s in short:
         run = run + 1 if s else 0
@@ -180,7 +180,7 @@ def phase_panel(ax, stats):
 
 
 # --------------------------------------------------------------- panel f
-def burst_panel(ax, stats):
+def bout_panel(ax, stats):
     groups = [("inh_fast", "inh\n4-10", C["inh"]), ("inh_slow", "inh\n0.25-2", C["inh"]),
               ("stim", "stim\n+ctrl", C["exc"])]
     w = .36
@@ -199,12 +199,12 @@ def burst_panel(ax, stats):
             if pv < .05:
                 ax.annotate("*", (x, obs), textcoords="offset points",
                             xytext=(0, 3 if obs > 0 else -11), ha="center", fontsize=9)
-            stats.append([f"f burst fraction {tick}".replace("\n", " "), f"mouse{m + 1}",
+            stats.append([f"f bout fraction {tick}".replace("\n", " "), f"mouse{m + 1}",
                           round(float(obs), 4), round(float(pv), 4)])
     ax.axhline(0, color=C["ink"], lw=.6)
     ax.set_xticks(range(len(groups)))
     ax.set_xticklabels([g[1] for g in groups])
-    ax.set_ylabel("$\\Delta$ burst fraction")
+    ax.set_ylabel("$\\Delta$ bout fraction")
     ax.set_ylim(-.22, .52)
     ax.text(.02, .97, "light: mouse 1\ndark: mouse 2", transform=ax.transAxes,
             fontsize=5.0, va="top", color=C["ink"], linespacing=1.2)
@@ -266,7 +266,7 @@ def main():
     bx = bot.subplots(1, 4)
     freq_panel(bx[0], stats);       panel(bx[0], "d", "Rate saturates\nnear 6/s")
     phase_panel(bx[1], stats);      panel(bx[1], "e", "Pulses do not\nentrain breaths")
-    burst_panel(bx[2], stats);      panel(bx[2], "f", "Bursts fall where\nbursts occur")
+    bout_panel(bx[2], stats);      panel(bx[2], "f", "Bouts fall where\nbouts occur")
     first_last_panel(bx[3], stats); panel(bx[3], "g", "The drive does\nnot habituate")
 
     # sniff_tools' plotting helpers call plt.tight_layout(), which replaces the layout
