@@ -7,7 +7,7 @@ Cagatay (2026-12-09): does mouse 1 have bursty trials at all, and if we compare 
 bursty trials in BOTH animals, does the inhibition effect appear in both?
 
 A trial is BURSTY when its pre-light window already contains a bout. Two definitions:
-  relative  deep-sniff's: a cycle is fast below the 60th percentile of THAT TRIAL's own
+  relative  trial-adaptive: a cycle is fast below the 60th percentile of THAT TRIAL's own
             cycle durations (threshold taken over the whole trial, baseline + light);
             a bout is >= 3 consecutive fast cycles.
   absolute  sniff-clamp's: a cycle shorter than 1/6 s; a bout is >= 3 consecutive.

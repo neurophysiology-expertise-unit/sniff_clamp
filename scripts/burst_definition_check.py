@@ -1,23 +1,28 @@
 #!/usr/bin/env python
-"""Does the burst result survive deep-sniff's own burst definition?
+"""Does the bout result depend on how a bout is defined?
 
   /opt/conda/envs/ece/bin/python -s scripts/burst_definition_check.py
 
-sniff-clamp calls a trial bursty when >= 3 consecutive inter-inhalation intervals fall
-below 1/6 s. deep-sniff, the lab's sibling paper, already owns a definition
-(neu-sniff/scripts/paper/sniff_bouts.py, FAST_PCT = 60, MIN_BOUT = 3): a cycle is FAST
-when its duration falls below the 60th percentile OF THAT TRIAL's own cycle durations,
-and a bout is >= 3 consecutive fast cycles. The threshold is relative, so it adapts to
-the animal; ours is absolute, pinned to the 6 inhalations/s sniffing ceiling.
+Three definitions, run side by side on the same trials:
 
-Two definitions of one word in one lab is a liability, so test whether the sniff-clamp
-result depends on which is used.
+  absolute   sniff-clamp's: a cycle is fast when it is shorter than 1/6 s, and a bout
+             is >= 3 consecutive fast cycles. Pinned to the 6 inhalations/s ceiling
+             reported for exploratory sniffing in mice (Wesson et al. 2008,
+             Chem Senses 33:581-596).
+  published  Kondrakiewicz et al. 2025 (bioRxiv 10.64898/2025.12.05.692548), the same
+             lab and the same animals: "A bout was defined as a sequence of at least 6
+             consecutive inhalations with all inter-inhalation intervals shorter than
+             1/3.5 s (instantaneous rate > 3.5 Hz)". A looser rate over a longer run.
+  relative   a trial-adaptive rule: a cycle is fast when its duration falls below the
+             60th percentile OF THAT TRIAL's own cycle durations, bout >= 3 consecutive
+             fast cycles. It follows the animal rather than a fixed rate.
+
+A result that holds under all three does not rest on the threshold.
 
 PORTING CHOICE, stated because it is the only real decision here: the percentile is taken
 over the WHOLE trial (baseline window and light window together), not within each window.
 A within-window percentile would make 40 % of each window's cycles fast by construction
-and the comparison inert -- the same trap neu-sniff/scripts/paper/ie_estimator.py warns
-about for its own median split.
+and the comparison inert.
 """
 import re
 import os
@@ -36,8 +41,9 @@ OUT = Path(os.environ.get("SNIFF_CLAMP_OUT",
 NFRAMES, SR, EST_LAT = 722, 60, 0.2
 BSLN_START, LIGHT_ON = 1, 4 + EST_LAT
 LIGHT_WIN, BSLN_WIN = (4.2, 8.2), (0.2, 4.2)
-FAST_PCT, MIN_BOUT = 60.0, 3          # deep-sniff's constants, not re-tuned
+FAST_PCT, MIN_BOUT = 60.0, 3          # trial-relative rule
 ABS_III = 1 / 6                       # sniff-clamp's absolute rule
+PUB_III, PUB_MIN = 1 / 3.5, 6         # Kondrakiewicz et al. 2025, verbatim
 NPERM = 10000
 RNG = np.random.default_rng(20261208)
 
@@ -60,23 +66,25 @@ def runs_at_least(flag, n):
 def occupancy(onset_row):
     """Bout occupancy in the baseline and light window, under both definitions.
 
-    Returns (rel_bsln, rel_light, abs_bsln, abs_light): the fraction of that window's
-    cycles that sit inside a bout.
+    Returns the fraction of that window's cycles sitting inside a bout, as
+    (rel_bsln, rel_light, abs_bsln, abs_light, pub_bsln, pub_light).
     """
     lo, hi = int(BSLN_WIN[0] * SR), int(LIGHT_WIN[1] * SR)
     fr = np.flatnonzero(onset_row[lo:hi]) + lo          # frames, whole trial
     if fr.size < 8:
-        return [np.nan] * 4
+        return [np.nan] * 6
     dur = np.diff(fr) / SR                              # cycle durations, whole trial
     start = fr[:-1]                                     # each cycle labelled by its start
     thr = np.percentile(dur, FAST_PCT)                  # ONE threshold for the trial
     in_rel = runs_at_least(dur < thr, MIN_BOUT)
     in_abs = runs_at_least(dur < ABS_III, MIN_BOUT)
+    in_pub = runs_at_least(dur < PUB_III, PUB_MIN)
     edge = int(LIGHT_WIN[0] * SR)
     b, l = start < edge, start >= edge
     if b.sum() < 3 or l.sum() < 3:
-        return [np.nan] * 4
-    return [in_rel[b].mean(), in_rel[l].mean(), in_abs[b].mean(), in_abs[l].mean()]
+        return [np.nan] * 6
+    return [in_rel[b].mean(), in_rel[l].mean(), in_abs[b].mean(), in_abs[l].mean(),
+            in_pub[b].mean(), in_pub[l].mean()]
 
 
 def paired_perm(d):
@@ -89,9 +97,10 @@ def paired_perm(d):
 
 
 rows = []
-print("bout occupancy = fraction of a window's cycles inside a bout (>= 3 fast cycles)")
-print("relative = deep-sniff, fast is below the trial's 60th percentile of cycle duration")
-print("absolute = sniff-clamp, fast is a cycle shorter than 1/6 s\n")
+print("bout occupancy = fraction of a window's cycles that sit inside a bout")
+print("absolute  = sniff-clamp: >= 3 cycles shorter than 1/6 s")
+print("published = Kondrakiewicz et al. 2025: >= 6 cycles shorter than 1/3.5 s")
+print("relative  = trial-adaptive: >= 3 cycles below the trial's 60th percentile\n")
 for label, sess in SESSIONS.items():
     sniffs = st.import_sniff_mat_select([str(DATA / s) for s in sess])
     ons, *_ = st.bin_sniff(sniffs, NFRAMES, BSLN_START, LIGHT_ON, list(LIGHT_WIN), 0.5,
@@ -107,7 +116,7 @@ for label, sess in SESSIONS.items():
                 continue
             v = np.array([occupancy(ons[t - 1, :, m]) for t in tr])
             line = f"  {mouse} {grp:8s} n={tr.size:2d}"
-            for nm, (bi, li) in (("relative", (0, 1)), ("absolute", (2, 3))):
+            for nm, (bi, li) in (("relative", (0, 1)), ("absolute", (2, 3)), ("published", (4, 5))):
                 obs, p, n = paired_perm(v[:, li] - v[:, bi])
                 line += (f" | {nm}: baseline {np.nanmean(v[:, bi]):.3f} -> light "
                          f"{np.nanmean(v[:, li]):.3f}  change {obs:+.3f} p={p:.4f}"

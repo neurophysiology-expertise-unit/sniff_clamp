@@ -1,25 +1,37 @@
 session,mouse,group,definition,baseline_occupancy,change_vs_own_baseline,p_paired_perm,n_trials
 inhibition 0.25-2 Hz,KK045,light ON,relative,0.34,0.0276,0.6196,32
 inhibition 0.25-2 Hz,KK045,light ON,absolute,0.0,0.0067,1.0,32
-inhibition 0.25-2 Hz,KK045,0 Hz,relative,0.5297,-0.2454,0.118,8
+inhibition 0.25-2 Hz,KK045,light ON,published,0.0824,0.0902,0.1572,32
+inhibition 0.25-2 Hz,KK045,0 Hz,relative,0.5297,-0.2454,0.1158,8
 inhibition 0.25-2 Hz,KK045,0 Hz,absolute,0.025,0.0191,1.0,8
-inhibition 0.25-2 Hz,KK046,light ON,relative,0.4494,-0.1634,0.0362,32
-inhibition 0.25-2 Hz,KK046,light ON,absolute,0.0815,-0.0561,0.1,32
-inhibition 0.25-2 Hz,KK046,0 Hz,relative,0.4559,-0.0282,0.8704,8
-inhibition 0.25-2 Hz,KK046,0 Hz,absolute,0.0234,0.0641,0.4941,8
-inhibition 4-10 Hz,KK045,light ON,relative,0.3833,0.0239,0.674,31
-inhibition 4-10 Hz,KK045,light ON,absolute,0.0384,0.0066,0.7904,31
-inhibition 4-10 Hz,KK045,0 Hz,relative,0.3544,-0.0303,0.8733,9
-inhibition 4-10 Hz,KK045,0 Hz,absolute,0.0794,-0.0537,0.7557,9
-inhibition 4-10 Hz,KK046,light ON,relative,0.4441,-0.1127,0.127,32
-inhibition 4-10 Hz,KK046,light ON,absolute,0.0594,0.0038,0.9211,32
-inhibition 4-10 Hz,KK046,0 Hz,relative,0.4244,-0.1095,0.2939,8
-inhibition 4-10 Hz,KK046,0 Hz,absolute,0.0432,-0.0114,0.7502,8
+inhibition 0.25-2 Hz,KK045,0 Hz,published,0.075,0.0206,1.0,8
+inhibition 0.25-2 Hz,KK046,light ON,relative,0.4494,-0.1634,0.0344,32
+inhibition 0.25-2 Hz,KK046,light ON,absolute,0.0815,-0.0561,0.0966,32
+inhibition 0.25-2 Hz,KK046,light ON,published,0.4741,-0.1295,0.0706,32
+inhibition 0.25-2 Hz,KK046,0 Hz,relative,0.4559,-0.0282,0.8642,8
+inhibition 0.25-2 Hz,KK046,0 Hz,absolute,0.0234,0.0641,0.4969,8
+inhibition 0.25-2 Hz,KK046,0 Hz,published,0.5775,-0.2256,0.1058,8
+inhibition 4-10 Hz,KK045,light ON,relative,0.3833,0.0239,0.6771,31
+inhibition 4-10 Hz,KK045,light ON,absolute,0.0384,0.0066,0.7777,31
+inhibition 4-10 Hz,KK045,light ON,published,0.2183,-0.0645,0.2628,31
+inhibition 4-10 Hz,KK045,0 Hz,relative,0.3544,-0.0303,0.8797,9
+inhibition 4-10 Hz,KK045,0 Hz,absolute,0.0794,-0.0537,0.7552,9
+inhibition 4-10 Hz,KK045,0 Hz,published,0.1155,0.0127,0.8732,9
+inhibition 4-10 Hz,KK046,light ON,relative,0.4441,-0.1127,0.1228,32
+inhibition 4-10 Hz,KK046,light ON,absolute,0.0594,0.0038,0.9194,32
+inhibition 4-10 Hz,KK046,light ON,published,0.453,-0.0407,0.6101,32
+inhibition 4-10 Hz,KK046,0 Hz,relative,0.4244,-0.1095,0.2863,8
+inhibition 4-10 Hz,KK046,0 Hz,absolute,0.0432,-0.0114,0.7496,8
+inhibition 4-10 Hz,KK046,0 Hz,published,0.3057,-0.1244,0.3088,8
 stimulation (control),KK045,light ON,relative,0.1505,0.4629,0.0,32
-stimulation (control),KK045,light ON,absolute,0.0059,0.2602,0.0,32
-stimulation (control),KK045,0 Hz,relative,0.3582,-0.0772,0.6708,8
+stimulation (control),KK045,light ON,absolute,0.0059,0.2602,0.0001,32
+stimulation (control),KK045,light ON,published,0.0631,0.4405,0.0001,32
+stimulation (control),KK045,0 Hz,relative,0.3582,-0.0772,0.6659,8
 stimulation (control),KK045,0 Hz,absolute,0.0234,-0.0234,1.0,8
-stimulation (control),KK046,light ON,relative,0.1901,0.3971,0.0,32
+stimulation (control),KK045,0 Hz,published,0.0,0.0,1.0,8
+stimulation (control),KK046,light ON,relative,0.1901,0.3971,0.0001,32
 stimulation (control),KK046,light ON,absolute,0.0175,0.1623,0.0,32
+stimulation (control),KK046,light ON,published,0.3654,0.3782,0.0,32
 stimulation (control),KK046,0 Hz,relative,0.455,-0.1967,0.1019,8
 stimulation (control),KK046,0 Hz,absolute,0.0,0.0,1.0,8
+stimulation (control),KK046,0 Hz,published,0.3882,-0.1341,0.4393,8

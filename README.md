@@ -20,7 +20,7 @@ CSV; the figures read from `results/`, so the number in a figure and the number 
 | `scripts/baseline_rate.py` | Do the two mice differ in basal breathing, before any light? | `results/baseline_rate.csv` |
 | `scripts/trial_structure.py` | Matched-baseline trials, trial order, habituation | `results/trial_structure.csv` |
 | `scripts/burst_threshold_sweep.py` | Is the bout result knife-edge at 6 inhalations/s? (sweep 5–8) | stdout |
-| `scripts/burst_definition_check.py` | Does the result survive deep-sniff's relative bout definition? | `results/burst_definition_check.csv` |
+| `scripts/burst_definition_check.py` | Does the result hold under three bout definitions, including the published one? | `results/burst_definition_check.csv` |
 | `scripts/bursty_trials_only.py` | Restricted to trials that actually burst, do both mice answer alike? | `results/bursty_trials_only.csv` |
 | `scripts/inhibition_multiverse.py` | The specification grid behind step 9.5 of the protocol | `inhibition_multiverse/` |
 | `figures/fig_protocol.py` | JoVE Figure 1 (targeting, rig, timeline) | `Figure_1.pdf/svg/png` |
@@ -58,6 +58,12 @@ git submodule update --init
 copied. To change it, open a pull request upstream, then move the pin.
 
 Requires Python 3.9+, numpy, scipy and matplotlib.
+
+## License
+
+MIT (see `LICENSE`). This covers the code in this repository only. `external/Sniff/` is a
+submodule and carries its own terms; the NIH BioArt drawing in `figures/assets/` is public
+domain.
 
 ## Figure assets
 
